@@ -1,0 +1,64 @@
+```mermaid
+erDiagram
+    users ||--o{ templates           : "создаёт"
+    users ||--o{ generation_history  : "выполняет"
+    users ||--o{ settings            : "настраивает"
+    events ||--o{ generation_history : "содержит"
+    participants ||--o{ generation_history : "является_получателем"
+    templates ||--o{ generation_history    : "используется_в"
+
+    users {
+        SERIAL       id PK
+        VARCHAR_64   username UK
+        VARCHAR_16   role
+        TIMESTAMP    created_at
+    }
+    templates {
+        SERIAL       id PK
+        VARCHAR_255  name
+        TEXT         file_path
+        VARCHAR_8    file_format
+        VARCHAR_32   doc_type
+        INT          created_by FK
+        BOOLEAN      is_deleted
+        TIMESTAMP    created_at
+    }
+    events {
+        SERIAL       id PK
+        VARCHAR_255  name UK
+        TEXT         folder_path
+        TIMESTAMP    created_at
+    }
+    participants {
+        SERIAL       id PK
+        VARCHAR_255  full_name
+        VARCHAR_255  university
+        VARCHAR_128  city
+        VARCHAR_255  faculty
+    }
+    generation_history {
+        SERIAL       id PK
+        INT          user_id FK
+        INT          event_id FK
+        INT          participant_id FK
+        INT          template_id FK
+        TEXT         output_path
+        VARCHAR_8    output_format
+        VARCHAR_16   status
+        TEXT         error_message
+        TIMESTAMP    generated_at
+    }
+    settings {
+        SERIAL       id PK
+        INT          user_id FK
+        VARCHAR_64   key
+        TEXT         value
+    }
+    logs {
+        BIGSERIAL    id PK
+        VARCHAR_16   level
+        VARCHAR_64   module
+        TEXT         message
+        TIMESTAMP    created_at
+    }
+```

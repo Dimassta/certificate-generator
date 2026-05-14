@@ -1,0 +1,52 @@
+# =====================================================================
+# Docker Compose для проекта «Генератор грамот и сертификатов»
+#
+# Запускает 2 сервиса:
+#   1. postgres  — СУБД PostgreSQL 16
+#   2. pgadmin   — веб-GUI для управления БД (http://localhost:5050)
+#
+# Запуск:        docker compose up -d
+# Остановка:     docker compose down
+# Сброс БД:      docker compose down -v   (удалит все данные!)
+# Логи:          docker compose logs -f postgres
+# =====================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cert_generator_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB:       ${DB_NAME}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # SQL-скрипты применяются автоматически при ПЕРВОМ запуске
+      # (только если volume пустой; для повторного применения: docker compose down -v)
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cert_generator_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL:    admin@local.dev
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
