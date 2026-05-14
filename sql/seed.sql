@@ -1,7 +1,7 @@
 -- =====================================================================
 -- Проект: Генератор грамот и сертификатов
 -- Файл:   seed.sql
--- Описание: Тестовые данные для разработки и демо
+-- Описание: Тестовые данные для разработки и демо (v2 — все шаблоны PNG)
 -- =====================================================================
 
 -- Пользователи: 1 админ, 1 оператор
@@ -9,11 +9,11 @@ INSERT INTO users (username, role) VALUES
     ('admin',     'admin'),
     ('operator1', 'operator');
 
--- Шаблоны
+-- Шаблоны (все PNG, каждый со своим визуальным стилем)
 INSERT INTO templates (name, file_path, file_format, doc_type, created_by) VALUES
-    ('Грамота — синяя классика',  'templates/gramota_blue.png',         'png',  'certificate',             1),
-    ('Диплом — золотая рамка',    'templates/diplom_gold.docx',         'docx', 'diploma',                 1),
-    ('Сертификат участника',      'templates/cert_participant.png',     'png',  'participant_certificate', 1);
+    ('Грамота — синяя классика',  'templates/gramota_blue.png',     'png', 'certificate',             1),
+    ('Диплом — золотой премиум',  'templates/diplom_gold.png',      'png', 'diploma',                 1),
+    ('Сертификат участника',      'templates/cert_participant.png', 'png', 'participant_certificate', 1);
 
 -- Мероприятие-образец
 INSERT INTO events (name, folder_path) VALUES
@@ -34,7 +34,7 @@ INSERT INTO settings (user_id, key, value) VALUES
     (2, 'default_font',       'DejaVuSans'),
     (2, 'default_font_size',  '36');
 
--- Пример записи в истории (для демонстрации вкладки «История»)
+-- Пример записи в истории
 INSERT INTO generation_history
     (user_id, event_id, participant_id, template_id, output_path, output_format, status)
 VALUES

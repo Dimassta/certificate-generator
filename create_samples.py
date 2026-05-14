@@ -2,11 +2,13 @@
 Однократный скрипт подготовки демо-данных.
 
 Создаёт:
-- три PNG-шаблона в templates/ (соответствуют путям в seed.sql)
+- три PNG-шаблона в templates/ (разные дизайны для разных типов документов)
 - group_sample.csv с пятью участниками для тестирования пакетной генерации
 
-Запуск (один раз перед первой демонстрацией):
+Запуск:
     python create_samples.py
+
+При повторном запуске шаблоны перезаписываются (CSV сохраняется как есть).
 """
 
 from pathlib import Path
@@ -15,9 +17,10 @@ from utils import create_sample_template, ensure_dir
 
 
 SAMPLES = [
-    ('templates/gramota_blue.png',     'ГРАМОТА'),
-    ('templates/diplom_gold.docx',     None),               # DOCX мы не создаём, см. ниже
-    ('templates/cert_participant.png', 'СЕРТИФИКАТ УЧАСТНИКА'),
+    # (путь, стиль, описание для лога)
+    ('templates/gramota_blue.png',     'blue_classic',    'грамота — синяя классика, точки'),
+    ('templates/diplom_gold.png',      'gold_premium',    'диплом — золотой премиум, звёзды'),
+    ('templates/cert_participant.png', 'burgundy_modern', 'сертификат — бордовый, ромбы'),
 ]
 
 CSV_CONTENT = '''full_name,university,city,faculty
@@ -34,28 +37,32 @@ def main():
     ensure_dir('output')
     ensure_dir('logs')
 
-    # PNG-шаблоны
-    for path, label in SAMPLES:
-        if label is None:
-            # DOCX-шаблон создавать программно нет смысла, просто отметим
-            if not Path(path).exists():
-                print(f'⚠  Положите свой DOCX-шаблон в {path} (с плейсхолдерами {{{{name}}}}, {{{{event}}}})')
-            continue
-        if Path(path).exists():
-            print(f'✓  Уже существует: {path}')
-        else:
-            create_sample_template(path, label)
-            print(f'✓  Создан:           {path}')
+    # PNG-шаблоны (перезаписываем при повторном запуске)
+    for path, style, description in SAMPLES:
+        action = '⟳  Перезаписан' if Path(path).exists() else '✓  Создан    '
+        create_sample_template(path, style=style)
+        print(f'{action}: {path:<38} ({description})')
 
-    # CSV для тестирования пакетной генерации
+    # Удаляем устаревший DOCX-диплом, если остался от прошлой версии
+    old_docx = Path('templates/diplom_gold.docx')
+    if old_docx.exists():
+        old_docx.unlink()
+        print(f'✗  Удалён устаревший: {old_docx}')
+
+    # CSV — не трогаем, если уже есть
     csv_path = Path('group_sample.csv')
     if not csv_path.exists():
         csv_path.write_text(CSV_CONTENT, encoding='utf-8')
-        print(f'✓  Создан:           {csv_path}')
+        print(f'✓  Создан    : {csv_path}')
     else:
-        print(f'✓  Уже существует: {csv_path}')
+        print(f'✓  Уже есть  : {csv_path}')
 
-    print('\nГотово! Теперь запусти: python app.py')
+    print()
+    print('Готово!')
+    print('Если seed.sql менялся — пересоберите БД:')
+    print('  docker compose down -v && docker compose up -d')
+    print('Запуск приложения:')
+    print('  python app.py')
 
 
 if __name__ == '__main__':
